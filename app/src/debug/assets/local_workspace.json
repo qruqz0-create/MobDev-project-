@@ -1,0 +1,337 @@
+{
+  "semesters": [
+    {
+      "id": "first",
+      "name": "Семестр 1"
+    },
+    {
+      "id": "second",
+      "name": "Семестр 2"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "security",
+      "semester": "first",
+      "name": "Информационная безопасность и защита информации"
+    },
+    {
+      "id": "networks",
+      "semester": "first",
+      "name": "Компьютерные сети"
+    },
+    {
+      "id": "mobile",
+      "semester": "first",
+      "name": "Разработка мобильных приложений"
+    },
+    {
+      "id": "cloud",
+      "semester": "first",
+      "name": "Облачные вычисления"
+    },
+    {
+      "id": "numerics",
+      "semester": "first",
+      "name": "Численные методы"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "local-networks-lab-1",
+      "subject": "networks",
+      "title": "Лабораторная работа № 1",
+      "due": "2026-09-18",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-2",
+      "subject": "networks",
+      "title": "Лабораторная работа № 2",
+      "due": "2026-09-25",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-3",
+      "subject": "networks",
+      "title": "Лабораторная работа № 3",
+      "due": "2026-10-02",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-4",
+      "subject": "networks",
+      "title": "Лабораторная работа № 4",
+      "due": "2026-10-09",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-5",
+      "subject": "networks",
+      "title": "Лабораторная работа № 5",
+      "due": "2026-10-16",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-6",
+      "subject": "networks",
+      "title": "Лабораторная работа № 6",
+      "due": "2026-10-23",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-7",
+      "subject": "networks",
+      "title": "Лабораторная работа № 7",
+      "due": "2026-10-30",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-8",
+      "subject": "networks",
+      "title": "Лабораторная работа № 8",
+      "due": "2026-11-06",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-9",
+      "subject": "networks",
+      "title": "Лабораторная работа № 9",
+      "due": "2026-11-13",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-10",
+      "subject": "networks",
+      "title": "Лабораторная работа № 10",
+      "due": "2026-11-20",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-lab-11",
+      "subject": "networks",
+      "title": "Лабораторная работа № 11",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-1",
+      "subject": "networks",
+      "title": "Практическая работа № 1",
+      "due": "2026-09-25",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-2",
+      "subject": "networks",
+      "title": "Практическая работа № 2",
+      "due": "2026-10-09",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-3",
+      "subject": "networks",
+      "title": "Практическая работа № 3",
+      "due": "2026-10-23",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-4",
+      "subject": "networks",
+      "title": "Практическая работа № 4",
+      "due": "2026-11-06",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-5",
+      "subject": "networks",
+      "title": "Практическая работа № 5",
+      "due": "2026-11-20",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-6",
+      "subject": "networks",
+      "title": "Практическая работа № 6",
+      "due": "2026-12-04",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-networks-practice-7",
+      "subject": "networks",
+      "title": "Практическая работа № 7",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-cloud-work-1",
+      "subject": "cloud",
+      "title": "Работа № 1",
+      "due": "2026-12-04",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-1",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 1",
+      "due": "2026-09-18",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-2",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 2",
+      "due": "2026-09-25",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-3",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 3",
+      "due": "2026-10-02",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-4",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 4",
+      "due": "2026-10-09",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-5",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 5",
+      "due": "2026-10-16",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-6",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 6",
+      "due": "2026-10-23",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-7",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 7",
+      "due": "2026-10-30",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-8",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 8",
+      "due": "2026-11-06",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-9",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 9",
+      "due": "2026-11-13",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-10",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 10",
+      "due": "2026-11-20",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-11",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 11",
+      "due": "2026-11-27",
+      "status": "SUBMITTED",
+      "steps": []
+    },
+    {
+      "id": "local-numerics-work-12",
+      "subject": "numerics",
+      "title": "Лабораторная работа № 12",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-mobile-lab-1",
+      "subject": "mobile",
+      "title": "Лабораторная работа № 1",
+      "due": "2026-09-25",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-mobile-lab-2",
+      "subject": "mobile",
+      "title": "Лабораторная работа № 2",
+      "due": "2026-10-09",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-mobile-lab-8",
+      "subject": "mobile",
+      "title": "Лабораторная работа № 8",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-mobile-coursework",
+      "subject": "mobile",
+      "title": "Курсовая работа",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-security-work-8",
+      "subject": "security",
+      "title": "Работа № 8",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    },
+    {
+      "id": "local-security-srop",
+      "subject": "security",
+      "title": "СРОП",
+      "due": "2026-12-11",
+      "status": "PLANNED",
+      "steps": []
+    }
+  ]
+}
