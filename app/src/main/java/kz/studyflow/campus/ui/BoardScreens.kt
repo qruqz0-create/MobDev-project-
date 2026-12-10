@@ -119,6 +119,7 @@ internal fun AssignmentScreen(task: Assignment, data: StudyData, model: StudyVie
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     Screen {
         Text(task.title, style = MaterialTheme.typography.headlineMedium)
+        ScoreEditor(task, data.subjects.find { it.id == task.subjectId }, model)
         val deadline = task.due?.let { "Срок сдачи: ${it.display()}" } ?: "Срок не указан"
         Panel(data.subjects.find { it.id == task.subjectId }?.name.orEmpty(), deadline)
         OutlinedButton(onClick = { editing = true }, shape = RectangleShape) {
@@ -171,3 +172,4 @@ internal fun AssignmentScreen(task: Assignment, data: StudyData, model: StudyVie
         model.addStep(task.id, it)
     }
 }
+

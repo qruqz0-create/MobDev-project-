@@ -19,6 +19,8 @@ import kz.studyflow.campus.data.Assignment
 import kz.studyflow.campus.data.StudyData
 import kz.studyflow.campus.data.TaskStatus
 import kz.studyflow.campus.data.isDemo
+import kz.studyflow.campus.data.pointsText
+import kz.studyflow.campus.data.scores
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -188,6 +190,8 @@ internal fun StudyScreen(data: StudyData, model: StudyViewModel, openSubject: (S
 
 @Composable
 internal fun AnalyticsScreen(data: StudyData) = Screen {
+    Heading("Полученные баллы")
+    Text("Набрано: ${data.scores(data.assignments).earned.pointsText()}")
     Heading("Задания по статусам")
     val total = data.assignments.size
     TaskStatus.entries.forEach { status ->
@@ -213,6 +217,7 @@ internal fun AboutScreen(data: StudyData, model: StudyViewModel, openData: () ->
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         Text("Версия ${BuildConfig.VERSION_NAME}")
         Panel("О проекте", "Учебный органайзер для дисциплин, заданий и дедлайнов.")
+        if (model.canImportPersonal) Button(onClick = model::importPersonal) { Text("Импортировать мои прежние работы") }
         Panel("Авторы", stringResource(R.string.app_authors))
         TextButton(onClick = openData, shape = RectangleShape) { Text("Данные и условия использования") }
         if (hasDemoAssignments) {
@@ -252,7 +257,11 @@ internal fun DeleteDialog(title: String, message: String, dismiss: () -> Unit, c
 }
 
 @Composable
-internal fun DataScreen() = Screen {
+internal fun DataScreen(cloud: Boolean) = Screen {
+    if (cloud) {
+        Panel("Хранение в аккаунте", "Задания, дисциплины и баллы сохраняются в Cloud Firestore под вашим UID. Для сохранения изменений нужен интернет.")
+        Panel("Удаление записи", "Откройте карточку задания и подтвердите удаление. Изменение относится к текущему аккаунту.")
+    } else {
     Panel(
         "Локальное хранение",
         "Семестры, дисциплины, задания и подзадачи хранятся на этом устройстве. Эта версия приложения не отправляет их на сервер.",
@@ -261,8 +270,11 @@ internal fun DataScreen() = Screen {
         "Удаление данных",
         "Данные можно удалить в настройках Android, очистив хранилище приложения или удалив приложение.",
     )
+    }
     Panel(
         "Условия использования",
         "Приложение предназначено для личного планирования учёбы. Отметка «Сдано» меняет статус задания в приложении. Саму работу нужно отправить преподавателю отдельно.",
     )
 }
+
+

@@ -1,6 +1,14 @@
 package kz.studyflow.campus
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import org.json.JSONObject
 import androidx.lifecycle.AndroidViewModel
 import kz.studyflow.campus.data.Assignment
 import kz.studyflow.campus.data.LocalStudyRepository
@@ -17,7 +25,76 @@ import java.util.UUID
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = LocalStudyRepository(application)
-    private val mutableData = MutableStateFlow(repository.load())
+    private val auth = if (FirebaseApp.getApps(application).any { it.name == FirebaseApp.DEFAULT_APP_NAME }) FirebaseAuth.getInstance() else null
+    val configured = auth != null
+    private val empty = StudyData(listOf(Semester("first", "Семестр 1"), Semester("second", "Семестр 2")), emptyList(), emptyList())
+    private val mutableData = MutableStateFlow(if (configured) empty else repository.load())
+    var uid by mutableStateOf<String?>(null)
+        private set
+    var loading by mutableStateOf(false)
+        private set
+    var message by mutableStateOf<String?>(null)
+        private set
+    private var subscription: ListenerRegistration? = null
+    private var generation = 0
+    private var loaded by mutableStateOf(false)
+    private var missingWorkspace by mutableStateOf(false)
+    val canImportPersonal get() = loaded && missingWorkspace && uid == kz.studyflow.campus.BuildConfig.LEGACY_OWNER_UID
+    fun importPersonal() {
+        if (canImportPersonal) {
+            val personal = repository.load()
+            update { personal }
+        }
+    }
+    private val authListener = FirebaseAuth.AuthStateListener { bind(it.currentUser?.uid) }
+
+    init { auth?.addAuthStateListener(authListener) }
+
+    fun clearMessage() { message = null }
+    fun signOut() { auth?.signOut(); bind(null) }
+    fun retry() { bind(auth?.currentUser?.uid) }
+
+    private fun workspace(user: String) = FirebaseFirestore.getInstance()
+        .collection("users").document(user).collection("study").document("workspace")
+
+    private fun bind(user: String?) {
+        val current = ++generation
+        subscription?.remove()
+        mutableData.value = empty
+        loaded = false
+        uid = user
+        message = null
+        loading = user != null
+        if (user == null) return
+        subscription = workspace(user).addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snap, error ->
+            if (current != generation) return@addSnapshotListener
+            if (error != null || snap == null) {
+                loading = false
+                loaded = false
+                mutableData.value = empty
+                message = "Не удалось прочитать работы. Проверьте интернет и правила Firestore."
+                return@addSnapshotListener
+            }
+            if (!snap.exists() && snap.metadata.isFromCache) return@addSnapshotListener
+            val result = runCatching {
+                if (snap.exists()) repository.decode(JSONObject(requireNotNull(snap.getString("json"))))
+                else empty
+            }
+            missingWorkspace = !snap.exists()
+            loaded = result.isSuccess
+            mutableData.value = result.getOrDefault(empty)
+            loading = false
+            if (!loaded) message = "Не удалось прочитать формат сохранённых данных."
+        }
+    }
+    val workspaceReady get() = !configured || loaded
+
+    override fun onCleared() {
+        generation++
+        subscription?.remove()
+        auth?.removeAuthStateListener(authListener)
+        super.onCleared()
+    }
     val data = mutableData.asStateFlow()
 
     fun addSemester(name: String) = update { copy(semesters = semesters + Semester(id(), name)) }
@@ -32,6 +109,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun editAssignment(taskId: String, subjectId: String, title: String, due: LocalDate?) =
         changeTask(taskId) { copy(subjectId = subjectId, title = title, due = due) }
+
+    fun setScore(id: String, maximum: Int, earned: Int?) {
+        require(maximum > 0 && (earned == null || earned in 0..maximum))
+        changeTask(id) { copy(maxHundredths = maximum, earnedHundredths = earned) }
+    }
+
+    fun setTarget(id: String, target: Int?) = update {
+        copy(subjects = subjects.map { if (it.id == id) it.copy(targetHundredths = target) else it })
+    }
 
     fun deleteAssignment(taskId: String) = update {
         copy(assignments = assignments.filterNot { it.id == taskId })
@@ -58,10 +144,29 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun update(change: StudyData.() -> StudyData) {
-        val next = mutableData.value.change()
-        repository.save(next)
-        mutableData.value = next
+        val before = mutableData.value
+        val next = before.change()
+        if (!configured) {
+            repository.save(next)
+            mutableData.value = next
+            return
+        }
+        val user = uid ?: return
+        if (!loaded || auth?.currentUser?.uid != user) return
+        val current = generation
+        val ref = workspace(user)
+        FirebaseFirestore.getInstance().runTransaction { tx ->
+            val snap = tx.get(ref)
+            val remote = if (snap.exists()) repository.decode(JSONObject(requireNotNull(snap.getString("json")))) else empty
+            check(remote == before) { "conflict" }
+            tx.set(ref, mapOf("json" to repository.encode(next).toString()))
+            true
+        }.addOnFailureListener {
+            if (current == generation) message = "Изменение не сохранено. Проверьте подключение и повторите действие с актуальными данными."
+        }
     }
 
     private fun id() = UUID.randomUUID().toString()
 }
+
+

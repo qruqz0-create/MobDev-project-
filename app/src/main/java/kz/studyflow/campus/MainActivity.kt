@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                     large = square,
                     extraLarge = square,
                 ),
-            ) { AssignmentsApp() }
+            ) { AccountRoot() }
         }
     }
 }
@@ -84,7 +84,7 @@ private enum class Section(val route: String, val title: String, val icon: andro
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AssignmentsApp(model: StudyViewModel = viewModel()) {
+private fun AssignmentsApp(model: StudyViewModel) {
     val data by model.data.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
@@ -93,6 +93,7 @@ private fun AssignmentsApp(model: StudyViewModel = viewModel()) {
     val title = when (route) {
         Section.HOME.route, null -> stringResource(R.string.app_name)
         "assignment/{id}" -> "Задание"
+        "scores/{id}" -> "Карта баллов"
         "subject/{id}" -> "Дисциплина"
         "analytics" -> "Аналитика"
         "data" -> "Данные и условия"
@@ -103,7 +104,9 @@ private fun AssignmentsApp(model: StudyViewModel = viewModel()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(title = { Text(title) }, navigationIcon = {
+            TopAppBar(title = { Text(title) }, actions = {
+                if (model.uid != null) TextButton(onClick = model::signOut) { Text("Выйти") }
+            }, navigationIcon = {
                 if (section == null && route != null) {
                     IconButton(onClick = { nav.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад")
@@ -162,6 +165,7 @@ private fun AssignmentsApp(model: StudyViewModel = viewModel()) {
                         Text("Дисциплина не найдена")
                     } else {
                         Heading(subject.name)
+                        TextButton({ nav.navigate("scores/${subject.id}") }) { Text("Карта баллов") }
                         val tasks = data.assignments.filter { it.subjectId == subject.id }
                         if (tasks.isEmpty()) Text("Заданий пока нет")
                         tasks.forEach { TaskCard(it, data, openTask) }
@@ -181,8 +185,37 @@ private fun AssignmentsApp(model: StudyViewModel = viewModel()) {
                     AssignmentScreen(assignment, data, model) { nav.popBackStack() }
                 }
             }
+            composable("scores/{id}") { entry ->
+                val subject = data.subjects.find { it.id == entry.arguments?.getString("id") }
+                if (subject != null) ScoreMapScreen(subject, data, model, openTask)
+            }
             composable("analytics") { AnalyticsScreen(data) }
-            composable("data") { DataScreen() }
+            composable("data") { DataScreen(model.configured) }
         }
     }
 }
+
+@Composable
+private fun AccountRoot(model: StudyViewModel = viewModel()) {
+    if (!model.configured) {
+        AssignmentsApp(model)
+        return
+    }
+    val user = model.uid
+    if (user == null) {
+        kz.studyflow.campus.auth.AuthFlow()
+    } else if (model.loading || !model.workspaceReady) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Text(model.message ?: "Загрузка заданий…")
+            TextButton(onClick = model::retry) { Text("Повторить") }
+            TextButton(onClick = model::signOut) { Text("Выйти") }
+        }
+    } else key(user) {
+        AssignmentsApp(model)
+        model.message?.let {
+            AlertDialog(onDismissRequest = model::clearMessage, text = { Text(it) },
+                confirmButton = { TextButton(onClick = model::clearMessage) { Text("Закрыть") } })
+        }
+    }
+}
+

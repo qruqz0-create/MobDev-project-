@@ -13,7 +13,7 @@ enum class TaskStatus(val label: String) {
 }
 
 data class Semester(val id: String, val name: String)
-data class Subject(val id: String, val semesterId: String, val name: String)
+data class Subject(val id: String, val semesterId: String, val name: String, val targetHundredths: Int? = null)
 data class Step(val title: String, val done: Boolean = false)
 
 data class Assignment(
@@ -23,6 +23,8 @@ data class Assignment(
     val due: LocalDate?,
     val status: TaskStatus = TaskStatus.PLANNED,
     val steps: List<Step> = emptyList(),
+    val maxHundredths: Int? = null,
+    val earnedHundredths: Int? = null,
 )
 
 // Keep the original seed IDs so examples from older installs are recognized.
@@ -34,6 +36,8 @@ data class StudyData(
     val subjects: List<Subject>,
     val assignments: List<Assignment>,
 )
+
+private fun JSONObject.optionalInt(key: String) = if (isNull(key)) null else getInt(key)
 
 internal interface StudyRepository {
     fun load(): StudyData
@@ -85,12 +89,12 @@ internal class LocalStudyRepository(private val context: Context) : StudyReposit
         return current ?: demo()
     }
 
-    private fun decode(json: JSONObject): StudyData = StudyData(
+    fun decode(json: JSONObject): StudyData = StudyData(
             semesters = json.getJSONArray("semesters").objects {
                 Semester(getString("id"), getString("name"))
             },
             subjects = json.getJSONArray("subjects").objects {
-                Subject(getString("id"), getString("semester"), getString("name"))
+                Subject(getString("id"), getString("semester"), getString("name"), optionalInt("targetHundredths"))
             },
             assignments = json.getJSONArray("assignments").objects {
                 Assignment(
@@ -98,28 +102,31 @@ internal class LocalStudyRepository(private val context: Context) : StudyReposit
                     if (isNull("due")) null else LocalDate.parse(getString("due")),
                     TaskStatus.valueOf(getString("status")),
                     getJSONArray("steps").objects { Step(getString("title"), getBoolean("done")) },
+                    optionalInt("maxHundredths"), optionalInt("earnedHundredths"),
                 )
             },
         )
 
     override fun save(data: StudyData) = write(data)
 
-    private fun write(data: StudyData, localWorkspaceApplied: Boolean = false) {
-        val json = JSONObject()
+    fun encode(data: StudyData): JSONObject = JSONObject()
             .put("semesters", JSONArray(data.semesters.map {
                 JSONObject().put("id", it.id).put("name", it.name)
             }))
             .put("subjects", JSONArray(data.subjects.map {
-                JSONObject().put("id", it.id).put("semester", it.semesterId).put("name", it.name)
+                JSONObject().put("id", it.id).put("semester", it.semesterId).put("name", it.name).put("targetHundredths", it.targetHundredths)
             }))
             .put("assignments", JSONArray(data.assignments.map { task ->
                 JSONObject().put("id", task.id).put("subject", task.subjectId)
                     .put("title", task.title).put("due", task.due?.toString() ?: JSONObject.NULL)
-                    .put("status", task.status.name)
+                    .put("status", task.status.name).put("maxHundredths", task.maxHundredths).put("earnedHundredths", task.earnedHundredths)
                     .put("steps", JSONArray(task.steps.map {
                         JSONObject().put("title", it.title).put("done", it.done)
                     }))
             }))
+
+    private fun write(data: StudyData, localWorkspaceApplied: Boolean = false) {
+        val json = encode(data)
         val editor = prefs.edit().putString("workspace_v1", json.toString())
         if (localWorkspaceApplied) {
             editor.putBoolean("local_workspace_applied", true)
@@ -154,3 +161,4 @@ private const val LOCAL_WORKSPACE_REVISION = 2
 
 private fun <T> JSONArray.objects(read: JSONObject.() -> T): List<T> =
     List(length()) { getJSONObject(it).read() }
+
