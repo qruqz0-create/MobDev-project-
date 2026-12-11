@@ -6,15 +6,7 @@
 
 Версия 0.2.0 · Android 8.0 и новее · Kotlin и Jetpack Compose
 
-<!--
-Скриншоты: положите изображения в папку screenshots/ и раскомментируйте блок.
 
-## Скриншоты
-
-| Главная | Доска | Календарь | Аналитика |
-| --- | --- | --- | --- |
-| ![Главная](screenshots/home.png) | ![Доска](screenshots/board.png) | ![Календарь](screenshots/calendar.png) | ![Аналитика](screenshots/analytics.png) |
--->
 
 ## Для чего это приложение
 
