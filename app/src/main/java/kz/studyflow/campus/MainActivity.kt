@@ -1,6 +1,9 @@
 package kz.studyflow.campus
 
 import android.os.Bundle
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -38,23 +41,28 @@ class MainActivity : ComponentActivity() {
         setContent {
             val scheme = if (isSystemInDarkTheme()) {
                 darkColorScheme(
-                    primary = Color(0xFFF2BB74),
-                    primaryContainer = Color(0xFF49321D),
-                    onPrimaryContainer = Color(0xFFFFE0BA),
+                    primary = Color(0xFF83DCC3),
+                    onPrimary = Color(0xFF003829),
+                    secondaryContainer = Color(0xFF22485C),
+                    onSecondaryContainer = Color(0xFFC9EBFF),
+                    tertiaryContainer = Color(0xFF573E18),
+                    onTertiaryContainer = Color(0xFFFFDF9E),
+                    primaryContainer = Color(0xFF164F41),
+                    onPrimaryContainer = Color(0xFFC1F8E6),
                     background = Color(0xFF1C211F),
                     surface = Color(0xFF242A27),
                     surfaceVariant = Color(0xFF303934),
-                    secondaryContainer = Color(0xFF34463E),
-                    onSecondaryContainer = Color(0xFFE1EEE6),
                 )
             } else {
                 lightColorScheme(
-                    primary = Color(0xFF315B4C),
-                    primaryContainer = Color(0xFF234A3C),
+                    primary = Color(0xFF006B56),
+                    primaryContainer = Color(0xFF005646),
                     onPrimaryContainer = Color(0xFFF7F1E5),
-                    secondaryContainer = Color(0xFFDCE8DE),
-                    onSecondaryContainer = Color(0xFF173C30),
-                    background = Color(0xFFF3EFE5),
+                    secondaryContainer = Color(0xFFD4EBF9),
+                    onSecondaryContainer = Color(0xFF143E53),
+                    tertiaryContainer = Color(0xFFFFE3A9),
+                    onTertiaryContainer = Color(0xFF513700),
+                    background = Color(0xFFF7F4EA),
                     surface = Color(0xFFF3EFE5),
                     surfaceVariant = Color(0xFFE7E0D2),
                 )
@@ -95,6 +103,7 @@ private fun AssignmentsApp(model: StudyViewModel) {
         "assignment/{id}" -> "Задание"
         "scores/{id}" -> "Карта баллов"
         "subject/{id}" -> "Дисциплина"
+        "progress" -> "Активность и планирование"
         "analytics" -> "Аналитика"
         "data" -> "Данные и условия"
         else -> section?.title.orEmpty()
@@ -151,9 +160,12 @@ private fun AssignmentsApp(model: StudyViewModel) {
             }
         },
     ) { padding ->
-        NavHost(nav, Section.HOME.route, Modifier.padding(padding)) {
+        NavHost(nav, Section.HOME.route, Modifier.padding(padding),
+            enterTransition = { fadeIn(tween(160)) },
+            exitTransition = { fadeOut(tween(100)) },
+        ) {
             composable(Section.HOME.route) {
-                HomeScreen(data, openTask) { nav.navigate("analytics") }
+                HomeScreen(data, openTask, { nav.navigate("analytics") }, { nav.navigate("progress") })
             }
             composable(Section.STUDY.route) {
                 StudyScreen(data, model) { nav.navigate("subject/$it") }
@@ -189,6 +201,7 @@ private fun AssignmentsApp(model: StudyViewModel) {
                 val subject = data.subjects.find { it.id == entry.arguments?.getString("id") }
                 if (subject != null) ScoreMapScreen(subject, data, model, openTask)
             }
+            composable("progress") { ProgressScreen(data, model, openTask) }
             composable("analytics") { AnalyticsScreen(data) }
             composable("data") { DataScreen(model.configured) }
         }

@@ -1,5 +1,8 @@
 package kz.studyflow.campus.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import kz.studyflow.campus.data.Priority
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.RectangleShape
@@ -21,6 +24,7 @@ import kz.studyflow.campus.data.TaskStatus
 import kz.studyflow.campus.data.isDemo
 import kz.studyflow.campus.data.pointsText
 import kz.studyflow.campus.data.scores
+import kz.studyflow.campus.data.priority
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -64,7 +68,24 @@ internal fun TaskCard(task: Assignment, data: StudyData, openTask: (String) -> U
                 style = MaterialTheme.typography.labelLarge,
                 color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             )
-            Text(task.status.label, style = MaterialTheme.typography.labelMedium)
+            val colors = MaterialTheme.colorScheme
+            val (background, ink) = when (task.status) {
+                TaskStatus.PLANNED -> colors.surfaceVariant to colors.onSurfaceVariant
+                TaskStatus.ACTIVE -> colors.secondaryContainer to colors.onSecondaryContainer
+                TaskStatus.READY -> colors.tertiaryContainer to colors.onTertiaryContainer
+                TaskStatus.SUBMITTED -> colors.primaryContainer to colors.onPrimaryContainer
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Surface(color = background, contentColor = ink) {
+                    Text(task.status.label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium)
+                }
+                task.priority(LocalDate.now())?.let { priority ->
+                    Text("Приоритет: ${priority.label}", Modifier.padding(vertical = 4.dp),
+                        color = if (priority == Priority.HIGH) colors.error else colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
     }
 }
@@ -97,10 +118,11 @@ internal fun NameDialog(
 }
 
 @Composable
-internal fun HomeScreen(data: StudyData, openTask: (String) -> Unit, openAnalytics: () -> Unit) {
+internal fun HomeScreen(data: StudyData, openTask: (String) -> Unit, openAnalytics: () -> Unit, openProgress: () -> Unit) {
     val count = data.assignments.size
     val submitted = data.assignments.count { it.status == TaskStatus.SUBMITTED }
     val progress = if (count == 0) 0f else submitted.toFloat() / count
+    val animatedProgress by animateFloatAsState(progress, tween(280), label = "Доля сданных работ")
     Screen {
         Text(LocalDate.now().display(), color = MaterialTheme.colorScheme.primary)
 
@@ -113,7 +135,7 @@ internal fun HomeScreen(data: StudyData, openTask: (String) -> Unit, openAnalyti
                 Text("Учебный прогресс", style = MaterialTheme.typography.titleMedium)
                 Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.displaySmall)
                 LinearProgressIndicator(
-                    progress = { progress },
+                    progress = { animatedProgress },
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f),
@@ -129,6 +151,7 @@ internal fun HomeScreen(data: StudyData, openTask: (String) -> Unit, openAnalyti
                 ) { Text("Открыть аналитику") }
             }
         }
+        OutlinedButton(onClick = openProgress) { Text("Активность и планирование") }
         Heading("Ближайшие дедлайны")
         val open = data.assignments.filter { it.status != TaskStatus.SUBMITTED }
         val today = LocalDate.now()

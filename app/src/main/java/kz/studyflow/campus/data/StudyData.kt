@@ -35,6 +35,7 @@ data class StudyData(
     val semesters: List<Semester>,
     val subjects: List<Subject>,
     val assignments: List<Assignment>,
+    val progress: StudyProgress = StudyProgress(),
 )
 
 private fun JSONObject.optionalInt(key: String) = if (isNull(key)) null else getInt(key)
@@ -90,6 +91,17 @@ internal class LocalStudyRepository(private val context: Context) : StudyReposit
     }
 
     fun decode(json: JSONObject): StudyData = StudyData(
+            progress = StudyProgress(
+                submissions = json.optJSONArray("submissions")?.objects {
+                    getString("task") to LocalDate.parse(getString("date"))
+                }.orEmpty().toMap(),
+                focusDays = json.optJSONArray("focusDays")?.objects {
+                    LocalDate.parse(getString("date")) to FocusTotal(getInt("sessions"), getInt("minutes"))
+                }.orEmpty().toMap(),
+                timer = json.optJSONObject("timer")?.run {
+                    FocusPeriod(getLong("end"), getInt("minutes"), LocalDate.parse(getString("date")))
+                },
+            ),
             semesters = json.getJSONArray("semesters").objects {
                 Semester(getString("id"), getString("name"))
             },
@@ -110,6 +122,15 @@ internal class LocalStudyRepository(private val context: Context) : StudyReposit
     override fun save(data: StudyData) = write(data)
 
     fun encode(data: StudyData): JSONObject = JSONObject()
+            .put("submissions", JSONArray(data.progress.submissions.map { (id, day) ->
+                JSONObject().put("task", id).put("date", day.toString())
+            }))
+            .put("focusDays", JSONArray(data.progress.focusDays.map { (day, total) ->
+                JSONObject().put("date", day.toString()).put("sessions", total.sessions).put("minutes", total.minutes)
+            }))
+            .put("timer", data.progress.timer?.run {
+                JSONObject().put("end", endMillis).put("minutes", minutes).put("date", endDay.toString())
+            })
             .put("semesters", JSONArray(data.semesters.map {
                 JSONObject().put("id", it.id).put("name", it.name)
             }))

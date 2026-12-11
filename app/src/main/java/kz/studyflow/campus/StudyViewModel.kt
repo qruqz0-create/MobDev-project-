@@ -21,6 +21,9 @@ import kz.studyflow.campus.data.isDemo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
+import kz.studyflow.campus.data.FocusPeriod
 import java.util.UUID
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
@@ -127,8 +130,24 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         copy(assignments = assignments.filterNot { it.isDemo })
     }
 
-    fun changeStatus(taskId: String, status: TaskStatus) =
-        changeTask(taskId) { copy(status = status) }
+    fun changeStatus(taskId: String, status: TaskStatus) = update {
+        val task = assignments.find { it.id == taskId } ?: return@update this
+        val firstSubmission = status == TaskStatus.SUBMITTED && task.status != status && taskId !in progress.submissions
+        copy(assignments = assignments.map { if (it.id == taskId) it.copy(status = status) else it },
+            progress = if (firstSubmission) progress.copy(submissions = progress.submissions + (taskId to LocalDate.now())) else progress)
+    }
+
+    fun startFocus(minutes: Int) = update {
+        require(minutes in 1..120)
+        if (progress.timer != null) return@update this
+        val end = System.currentTimeMillis() + minutes * 60_000L
+        val day = Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()).toLocalDate()
+        copy(progress = progress.copy(timer = FocusPeriod(end, minutes, day)))
+    }
+
+    fun cancelFocus(expected: FocusPeriod) = update {
+        if (progress.timer == expected) copy(progress = progress.copy(timer = null)) else this
+    }
 
     fun addStep(taskId: String, title: String) =
         changeTask(taskId) { copy(steps = steps + Step(title)) }
@@ -145,7 +164,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun update(change: StudyData.() -> StudyData) {
         val before = mutableData.value
-        val next = before.change()
+        val next = before.copy(progress = before.progress.settled(System.currentTimeMillis())).change()
+        if (next == before) return
         if (!configured) {
             repository.save(next)
             mutableData.value = next
